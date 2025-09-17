@@ -3,7 +3,6 @@ import express, { json } from 'express';
 import morgan from 'morgan';
 import { errorHandler } from './middlewares/errorHandler';
 import { loggerMiddleware } from './middlewares/logging';
-import authRoutes from './modules/auth/auth.routes';
 
 const app = express();
 
@@ -17,7 +16,7 @@ app.use(loggerMiddleware);
 app.get('/health', (_req, res) => res.json({ status: 'ok', time: new Date().toISOString() }));
 
 // API routes
-app.use('/api/auth', authRoutes);
+// app.use('/api/user');
 
 // 404
 app.use((_req, res) => res.status(404).json({ message: 'Not found' }));
