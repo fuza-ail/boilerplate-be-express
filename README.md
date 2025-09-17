@@ -66,7 +66,7 @@ Developer
 ```bash
 backend/
 ├─ src/
-│  ├─ config/                 # Environment & service configs
+│  ├─ config/
 │  │  ├─ db.ts
 │  │  ├─ redis.ts
 │  │  ├─ s3.ts
