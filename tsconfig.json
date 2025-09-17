@@ -2,8 +2,8 @@
   "compilerOptions": {
     "target": "ES2022", // Modern JS output
     "lib": ["ES2022"], // Built-in libs for ES2022
-    "module": "nodenext", // Use latest module system
-    "moduleResolution": "nodenext", // Match Node.js behavior
+    "module": "node16", // Use latest module system
+    "moduleResolution": "node16", // Match Node.js behavior
     "types": ["node", "express"], // Auto include Node + Express types
 
     "esModuleInterop": true, // Allow default import syntax
@@ -23,10 +23,15 @@
     "paths": {
       "@/*": ["*"] // Support @/ alias for src/*
     },
-
+    "plugins": [
+      {
+        "transform": "typescript-transform-paths",
+        "afterDeclarations": true
+      }
+    ],
     /* Source Maps for Debugging */
-    "sourceMap": true,
-    "inlineSources": true,
+    // "sourceMap": true,
+    // "inlineSources": true,
 
     /* Emit & Build */
     "skipLibCheck": true, // Speed up compilation

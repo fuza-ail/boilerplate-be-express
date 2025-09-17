@@ -1,12 +1,8 @@
-import express from 'express';
+import app from './app';
+import { logger } from './utils/logger';
 
-const app = express();
+const PORT = process.env.PORT ?? 3000;
 
-app.get('/', (_req, res) => {
-  res.send('Hello world');
-});
-
-app.listen(3000, () => {
-  // eslint-disable-next-line no-console
-  console.log('Listening');
+app.listen(PORT, () => {
+  logger.info(`Server listening on http://localhost:${PORT}`);
 });
