@@ -1,18 +1,22 @@
 {
   "name": "boilerplate-be-express",
   "version": "1.0.0",
-  "main": "dist/server.js",
+  "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "dev": "node src/index.js",
-    "lint": "eslint . ",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --check .",
-    "format:fix": "prettier --write ."
+    "format:fix": "prettier --write .",
+    "type-check": "tsc --noEmit",
+    "prepare": "husky install"
   },
   "author": "Muhammad Fuzail",
   "license": "ISC",
-  "description": "",
+  "description": "Express + TypeScript boilerplate backend",
   "dependencies": {
     "express": "^5.1.0"
   },
@@ -24,10 +28,19 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
     "globals": "^16.4.0",
+    "husky": "^9.1.7",
     "jiti": "^2.5.1",
+    "lint-staged": "^15.2.10",
     "prettier": "^3.6.2",
     "ts-node": "^10.9.2",
+    "tsx": "^4.20.5",
     "typescript": "^5.9.2",
     "typescript-eslint": "^8.44.0"
+  },
+  "lint-staged": {
+    "src/**/*.{js,ts}": [
+      "eslint --fix",
+      "prettier --write"
+    ]
   }
 }
