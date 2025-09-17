@@ -141,9 +141,8 @@ backend/
 ├─ .env
 ├─ package.json
 ├─ tsconfig.json
-├─ .eslintrc.js
+├─ eslint.config.ts
 ├─ .prettierrc
-├─ .editorconfig
 ├─ .husky/
 ├─ lint-staged.config.js
 ├─ commitlint.config.js

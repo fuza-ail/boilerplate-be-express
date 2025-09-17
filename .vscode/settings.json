@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "baseUrl": "src"
+  },
+  "eslint.workingDirectories": [
+    {
+      "mode": "auto"
+    }
+  ],
+  "typescript.preferences.importModuleSpecifier": "non-relative",
+  "javascript.preferences.importModuleSpecifier": "non-relative",
+  "path-intellisense.mappings": {
+    "@": "${workspaceFolder}/src"
+  }
+}
