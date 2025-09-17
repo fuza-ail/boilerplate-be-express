@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", // Modern JS output
+    "lib": ["ES2022"], // Built-in libs for ES2022
+    "module": "nodenext", // Use latest module system
+    "moduleResolution": "nodenext", // Match Node.js behavior
+    "types": ["node", "express"], // Auto include Node + Express types
+
+    "esModuleInterop": true, // Allow default import syntax
+    "resolveJsonModule": true, // Import .json files directly
+
+    /* Strictness */
+    "strict": true, // Enable all strict checks
+    "noUnusedLocals": true, // Error on unused variables
+    "noUnusedParameters": true, // Error on unused function args
+    "noImplicitReturns": true, // Ensure all code paths return
+    "noFallthroughCasesInSwitch": true, // Safer switch statements
+
+    /* Project Structure */
+    "rootDir": "src", // Your source files
+    "outDir": "dist", // Compiled output
+    "baseUrl": "./src", // Base path for imports
+    "paths": {
+      "@/*": ["*"] // Support @/ alias for src/*
+    },
+
+    /* Source Maps for Debugging */
+    "sourceMap": true,
+    "inlineSources": true,
+
+    /* Emit & Build */
+    "skipLibCheck": true, // Speed up compilation
+    "forceConsistentCasingInFileNames": true // Enforce file name consistency
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist", "prisma/migrations"]
+}
