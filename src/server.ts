@@ -12,9 +12,9 @@ async function main() {
     logger.info('✅ Database connected');
 
     // 2. Connect to Redis
-    const redis = getRedisClient();
+    const redis = await getRedisClient();
     // optional: wait until Redis is ready
-    await redis.ping();
+    redis.ping();
     logger.info('✅ Redis connected');
 
     // 3. Start Express server
