@@ -11,6 +11,7 @@ export const magicLinkStrategy = new MagicLinkStrategy(
     secret: process.env.MAGIC_LINK_SECRET!,
     userFields: ['email'],
     tokenField: 'token',
+    ttl: 1000 * 60 * 60 * 24, // 1 day
   },
   async (user: Account, token: string) => {
     const callbackUrl = process.env.MAGIC_LINK_CALLBACK_URL!;

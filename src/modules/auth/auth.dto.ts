@@ -6,3 +6,10 @@ export const RequestMagicLinkDTO = z.object({
 });
 
 export type RequestMagicLinkSchema = z.infer<typeof RequestMagicLinkDTO>;
+
+export const VerifyMagicLinkDTO = z.object({
+  email: z.string().email({ message: 'Invalid email address' }),
+  token: z.string().min(1, { message: 'Token is required' }),
+});
+
+export type VerifyMagicLinkSchema = z.infer<typeof VerifyMagicLinkDTO>;

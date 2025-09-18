@@ -38,7 +38,7 @@ export async function initApp() {
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
   // 404
-  app.use((_req, res) => res.status(404).json({ message: 'Not found' }));
+  app.use((_req, res) => res.status(404).json({ success: false, message: 'Not found' }));
 
   // Error handler
   app.use(errorHandler);
