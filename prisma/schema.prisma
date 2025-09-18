@@ -1,0 +1,239 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Base account model for session management
+model Account {
+  id          String      @id @default(uuid()) @db.Uuid
+  email       String      @unique
+  password    String?     // nullable for OAuth-only accounts
+  accountType AccountType @map("account_type")
+  isActive    Boolean     @default(true) @map("is_active")
+  
+  // Email verification
+  emailVerified Boolean   @default(false) @map("email_verified")
+  verificationToken String? @map("verification_token")
+  
+  // Password reset
+  resetToken String?      @map("reset_token")
+  resetTokenExpires DateTime? @map("reset_token_expires")
+  
+  // OAuth
+  googleId    String?     @map("google_id")
+  githubId    String?     @map("github_id")
+  
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  
+  // Polymorphic relations
+  user        User?
+  admin       Admin?
+  
+  // Session/Auth related
+  sessions      Session[]
+  loginAttempts LoginAttempt[]
+  
+  @@map("accounts")
+}
+
+model User {
+  id            String   @id @default(uuid()) @db.Uuid
+  accountId     String   @unique @db.Uuid @map("account_id")
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  
+  // User profile
+  firstName     String   @map("first_name")
+  lastName      String   @map("last_name")
+  avatar        String?
+  timezone      String   @default("UTC")
+  
+  // Credit system
+  creditBalance      Int @default(0) @map("credit_balance")  // Current available credits
+  totalCreditsEarned Int @default(0) @map("total_credits_earned")  // Lifetime credits earned
+  totalCreditsSpent  Int @default(0) @map("total_credits_spent") // Lifetime credits spent
+  
+  // Stripe integration
+  stripeCustomerId String?  @map("stripe_customer_id")
+  
+  // User relations
+  files              File[]
+  creditPurchases    CreditPurchase[]
+  creditTransactions CreditTransaction[]
+  
+  @@map("users")
+}
+
+model Admin {
+  id          String     @id @default(uuid()) @db.Uuid
+  accountId   String     @unique @db.Uuid @map("account_id")
+  account     Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  
+  // Admin profile
+  firstName   String     @map("first_name")
+  lastName    String     @map("last_name")
+  avatar      String?
+  
+  // Admin specific
+  role        AdminRole  @default(MODERATOR)
+  department  String?
+  permissions Json?      // Store admin permissions as JSON
+  
+  @@map("admins")
+}
+
+// Session management
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  accountId String   @db.Uuid @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at")
+  data      Json?    // Additional session data
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  @@map("sessions")
+}
+
+// Login attempt tracking for security
+model LoginAttempt {
+  id         String   @id @default(uuid()) @db.Uuid
+  accountId  String?  @db.Uuid @map("account_id")
+  account    Account? @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  
+  email      String   // Store email even if account doesn't exist
+  ipAddress  String   @map("ip_address")
+  userAgent  String?  @map("user_agent")
+  successful Boolean
+  
+  createdAt  DateTime @default(now())
+  
+  @@map("login_attempts")
+}
+
+// Credit purchase history
+model CreditPurchase {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @db.Uuid @map("user_id")
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Purchase details
+  packageId       String?         @db.Uuid @map("package_id") // Reference to CreditPackage
+  creditsAmount   Int             @map("credits_amount")// How many credits purchased
+  bonusCredits    Int             @default(0) @map("bonus_credits") // Bonus credits included
+  priceInCents    Int             @map("price_in_cents")// Price paid in cents
+  currency        String          @default("usd")
+  
+  // Payment details
+  stripePaymentId String?         @map("stripe_payment_id")// Stripe payment intent ID
+  paymentStatus   PaymentStatus   @default(PENDING) @map("payment_status")
+  
+  // Metadata
+  metadata        Json?           // Store additional payment metadata
+  
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  
+  @@map("credit_purchases")
+}
+
+// Track all credit movements (spend/earn/purchase)
+model CreditTransaction {
+  id              String              @id @default(uuid()) @db.Uuid
+  userId          String              @db.Uuid
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Transaction details
+  type            CreditTransactionType
+  amount          Int                 // Positive for earn/purchase, negative for spend
+  balanceAfter    Int                 @map("balance_after")// Credit balance after this transaction
+  description     String              // "File upload", "API call", "Credit purchase", etc.
+  
+  // Optional relations
+  creditPurchaseId String?            @db.Uuid @map("credit_purchase_id") // If from purchase
+  fileId          String?             @db.Uuid // If from file operation
+  
+  // Metadata
+  metadata        Json?               // Store additional transaction data
+  
+  createdAt       DateTime            @default(now()) @map("created_at")
+  
+  @@map("credit_transactions")
+}
+
+// Credit pricing packages
+model CreditPackage {
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String   // "Starter Pack", "Pro Pack", "Enterprise Pack"
+  description     String?  // Package description
+  creditsAmount   Int      @map("credits_amount") // Number of credits in package
+  bonusCredits    Int      @default(0) @map("bonus_credits") // Bonus credits for this package
+  priceInCents    Int      @map("price_in_cents")// Price in cents
+  currency        String   @default("usd")
+  
+  // Stripe integration
+  stripePriceId   String?  @map("stripe_price_id")// Stripe Price ID
+  
+  // Package settings
+  isActive        Boolean  @default(true) @map("is_active")
+  isPopular       Boolean  @default(false) @map("is_popular")// Highlight popular packages
+  sortOrder       Int      @default(0) @map("sort_order")
+  
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  
+  @@map("credit_packages")
+}
+
+// File management
+model File {
+  id            String     @id @default(uuid()) @db.Uuid
+  userId        String     @db.Uuid @map("user_id")
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // File details
+  filename      String  
+  originalName  String     @map("original_name")
+  mimeType      String     @map("mime_type")
+  size          Int        // Size in bytes
+  fileUrl       String     @map("file_url")
+  
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  
+  @@map("files")
+}
+
+// Enums
+enum AccountType {
+  USER
+  ADMIN
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum CreditTransactionType {
+  PURCHASE      // Bought credits
+  SPEND         // Used credits for service
+  BONUS         // Free credits (signup bonus, referral, etc.)
+  REFUND        // Refunded credits
+  ADMIN_ADJUST  // Admin manually adjusted balance
+}

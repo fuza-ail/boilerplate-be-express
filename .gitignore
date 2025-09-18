@@ -52,3 +52,5 @@ Thumbs.db
 
 # Husky
 .husky/_/
+
+/src/generated/prisma

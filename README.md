@@ -124,10 +124,6 @@ backend/
 │  │  ├─ paymentJob.ts
 │  │  └─ analyticsJob.ts
 │  │
-│  ├─ prisma/
-│  │  ├─ schema.prisma
-│  │  └─ seed.ts
-│  │
 │  ├─ utils/
 │  │  ├─ logger.ts
 │  │  ├─ validator.ts
@@ -135,7 +131,9 @@ backend/
 │  │
 │  ├─ app.ts                  # Express app bootstrap
 │  └─ server.ts               # Server entrypoint
-│
+├─ prisma/
+│  ├─ schema.prisma
+│  └─ seed.ts
 ├─ tests/
 ├─ scripts/
 ├─ .env
