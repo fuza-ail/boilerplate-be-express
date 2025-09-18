@@ -1,36 +1,47 @@
+import { magicLinkStrategy } from '@/config/passport';
 import { sessionMiddleware } from '@/config/session';
-import { applySecurityMiddleware } from '@/middlewares/security';
-import express, { json } from 'express';
+import authRoutes from '@/modules/auth/auth.routes';
+import express from 'express';
 import morgan from 'morgan';
 import passport from 'passport';
 import { errorHandler } from './middlewares/errorHandler';
 import { loggerMiddleware } from './middlewares/logging';
+import { applySecurityMiddleware } from './middlewares/security';
 
 const app = express();
 
-// Global middlewares
+// Apply security middlewares first
 applySecurityMiddleware(app);
-app.use(json());
+
+// Body parser (must be **before** routes)
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Logger
 app.use(morgan('dev'));
 app.use(loggerMiddleware);
-app.use(async (req, res, next) => {
+
+// Initialize session (await at startup)
+export async function initApp() {
   const session = await sessionMiddleware();
-  session(req, res, next);
-});
+  app.use(session);
 
-app.use(passport.initialize());
-app.use(passport.session());
+  // Passport
+  app.use(passport.initialize());
+  app.use(passport.session());
+  passport.use(magicLinkStrategy);
 
-// Health endpoint
-app.get('/health', (_req, res) => res.json({ status: 'ok', time: new Date().toISOString() }));
+  // Routes
+  app.use('/api/auth', authRoutes);
 
-// API routes
-// app.use('/api/user');
+  // Health check
+  app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
-// 404
-app.use((_req, res) => res.status(404).json({ message: 'Not found' }));
+  // 404
+  app.use((_req, res) => res.status(404).json({ message: 'Not found' }));
 
-// Error handler
-app.use(errorHandler);
+  // Error handler
+  app.use(errorHandler);
 
-export default app;
+  return app;
+}

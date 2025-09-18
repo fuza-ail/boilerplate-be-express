@@ -20,6 +20,7 @@ declare module 'passport-magic-link' {
   }
 
   class Strategy extends PassportStrategy {
+    static Strategy: any;
     constructor(options: MagicLinkStrategyOptions, verify: any);
   }
 

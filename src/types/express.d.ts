@@ -7,3 +7,11 @@ declare global {
     }
   }
 }
+
+import 'passport';
+
+declare module 'passport' {
+  interface AuthenticateOptions {
+    action?: string;
+  }
+}

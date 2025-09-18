@@ -11,10 +11,14 @@ export async function sendEmail({
   subject: string;
   html: string;
 }) {
-  await resend.emails.send({
-    from: 'no-reply@mfuzail1991@gmail.com',
+  const { data, error } = await resend.emails.send({
+    from: 'Noreply <support@fullstackguru.id>',
     to,
     subject,
     html,
   });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data;
 }
