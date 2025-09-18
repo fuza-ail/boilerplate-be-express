@@ -72,8 +72,7 @@ backend/
 │  │  ├─ s3.ts
 │  │  ├─ mailer.ts
 │  │  ├─ auth.ts
-│  │  ├─ payment.ts
-│  │  └─ index.ts
+│  │  └─ payment.ts
 │  │
 │  ├─ modules/
 │  │  ├─ auth/
@@ -131,6 +130,7 @@ backend/
 │  │
 │  ├─ app.ts                  # Express app bootstrap
 │  └─ server.ts               # Server entrypoint
+│
 ├─ prisma/
 │  ├─ schema.prisma
 │  └─ seed.ts
