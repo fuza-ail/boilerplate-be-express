@@ -1,4 +1,3 @@
-// src/middlewares/validate.ts
 import { NextFunction, Request, Response } from 'express';
 import { ZodType } from 'zod';
 
@@ -9,6 +8,7 @@ export function validateBody<T>(schema: ZodType<T>) {
       return res.status(400).json({
         message: 'Validation error',
         errors: parseResult.error.format(),
+        success: false,
       });
     }
     req.body = parseResult.data;

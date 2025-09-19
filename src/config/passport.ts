@@ -18,7 +18,6 @@ export const configurePassport = () => {
         where: { id },
         include: {
           user: true,
-          admin: true,
         },
       });
 
@@ -47,7 +46,6 @@ export const configurePassport = () => {
             where: { googleId: profile.id },
             include: {
               user: true,
-              admin: true,
             },
           });
 
@@ -61,7 +59,6 @@ export const configurePassport = () => {
               },
               include: {
                 user: true,
-                admin: true,
               },
             });
             return done(null, account);
@@ -72,7 +69,6 @@ export const configurePassport = () => {
             where: { email: profile.emails![0].value },
             include: {
               user: true,
-              admin: true,
             },
           });
 
@@ -87,7 +83,6 @@ export const configurePassport = () => {
               },
               include: {
                 user: true,
-                admin: true,
               },
             });
             return done(null, account);
@@ -111,22 +106,21 @@ export const configurePassport = () => {
             },
             include: {
               user: true,
-              admin: true,
             },
           });
 
           // Create welcome credit transaction
-          if (account.user) {
-            await prisma.creditTransaction.create({
-              data: {
-                userId: account.user.id,
-                type: 'BONUS',
-                amount: 100,
-                balanceAfter: 100,
-                description: 'Welcome bonus credits',
-              },
-            });
-          }
+          // if (account.user) {
+          //   await prisma.creditTransaction.create({
+          //     data: {
+          //       userId: account.user.id,
+          //       type: 'BONUS',
+          //       amount: 100,
+          //       balanceAfter: 100,
+          //       description: 'Welcome bonus credits',
+          //     },
+          //   });
+          // }
 
           return done(null, account);
         } catch (error) {
