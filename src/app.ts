@@ -1,6 +1,6 @@
-import { magicLinkStrategy } from '@/config/passport';
+import { configurePassport } from '@/config/passport';
 import { sessionMiddleware } from '@/config/session';
-import authRoutes from '@/modules/auth/auth.routes';
+import { authRoutes } from '@/modules/auth/auth.route';
 import express from 'express';
 import morgan from 'morgan';
 import passport from 'passport';
@@ -10,6 +10,7 @@ import { applySecurityMiddleware } from './middlewares/security';
 
 const app = express();
 
+configurePassport();
 // Apply security middlewares first
 applySecurityMiddleware(app);
 
@@ -29,7 +30,6 @@ export async function initApp() {
   // Passport
   app.use(passport.initialize());
   app.use(passport.session());
-  passport.use(magicLinkStrategy);
 
   // Routes
   app.use('/api/auth', authRoutes);

@@ -1,9 +1,10 @@
-import { User as PrismaUser } from '@prisma/client';
+import { Account, Admin, User as PrismaUser } from '@prisma/client';
 
 declare global {
   namespace Express {
-    interface User extends PrismaUser {
-      id: string;
+    interface User extends Account {
+      user?: PrismaUser | null;
+      admin?: Admin | null;
     }
   }
 }
